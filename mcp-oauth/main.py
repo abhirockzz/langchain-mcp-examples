@@ -2,14 +2,12 @@ import argparse
 import asyncio
 import os
 
+from deepagents import create_deep_agent
 from dotenv import load_dotenv
 from fastmcp import Client
-from langchain.agents import create_agent
-from langchain.agents.middleware import wrap_tool_call
 from langchain.mcp import MCPAdapter
-from langchain.tools.tool_node import ToolCallRequest
 from langchain_core.callbacks import AsyncCallbackHandler
-from langchain_core.messages import ToolMessage
+from langchain_core.tools import BaseTool
 from langsmith import uuid7
 
 
@@ -19,21 +17,11 @@ DEFAULT_PROMPT = (
 )
 
 
-@wrap_tool_call
-async def read_only_tools(request: ToolCallRequest, handler):
-    tool = request.tool
-    metadata = (tool.metadata or {}) if tool is not None else {}
+def is_read_only(tool: BaseTool) -> bool:
+    """Return whether Notion explicitly marks this tool as read-only."""
+    metadata = tool.metadata or {}
     annotations = metadata.get("mcp", {}).get("tool", {}).get("annotations", {})
-    if annotations.get("read_only_hint") is not True:
-        return ToolMessage(
-            content="This demo can execute tools marked read-only by Notion.",
-            name=request.tool_call["name"],
-            tool_call_id=request.tool_call["id"],
-            status="error",
-        )
-
-    print(f"Tool called: {request.tool_call['name']}", flush=True)
-    return await handler(request)
+    return annotations.get("read_only_hint") is True
 
 
 async def main(prompt: str = DEFAULT_PROMPT) -> None:
@@ -42,11 +30,11 @@ async def main(prompt: str = DEFAULT_PROMPT) -> None:
 
     print("Connecting to Notion. Approve access in your browser.", flush=True)
     async with MCPAdapter(client) as adapter:
-        tools = await adapter.list_tools()
-        agent = create_agent(
+        # Give both the agent and its subagent only read-only Notion tools.
+        tools = [tool for tool in await adapter.list_tools() if is_read_only(tool)]
+        agent = create_deep_agent(
             model=os.getenv("MCP_DEMO_MODEL") or "openai:gpt-6-luna",
             tools=tools,
-            middleware=[read_only_tools],
         )
         print(f"Prompt: {prompt}", flush=True)
         result = await agent.ainvoke(
