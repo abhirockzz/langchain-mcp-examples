@@ -1,0 +1,7 @@
+deepagents==0.7.44
+fastmcp==4.2.6
+langchain[mcp]==1.5.2
+langchain-openai==1.8.5
+langsmith==0.16.6
+mcp==2.3.0
+python-dotenv==1.2.4
