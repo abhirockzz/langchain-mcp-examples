@@ -1,7 +1,8 @@
-# MCP examples with LangChain
+# Connecting LangChain Agents to MCP Servers
 
-MCP gives agents a standard way to use tools from other services. In this walkthrough, you’ll see how a LangChain agent discovers and calls tools on Context7’s public MCP server. Then you’ll connect to Notion with OAuth to see how the setup works when a service requires sign-in. You’ll come away with two working examples you can adapt to other MCP servers.
+MCP gives agents a standard way to use tools from other services. In this walkthrough, you’ll see how a Deep Agent discovers and calls tools on Context7’s public MCP server. Then you’ll connect a second Deep Agent to Notion using OAuth. You’ll come away with two working examples you can adapt to other MCP servers.
 
+![Two Deep Agents examples using MCPAdapter. The adapter creates the client for Context7’s public URL. The Notion script supplies an OAuth-configured client and makes read-only tool calls after browser approval.](assets/deep-agents-mcp.png)
 
 ## Prerequisites
 
@@ -82,7 +83,7 @@ Connect the agent to your Notion workspace by approving access in your browser. 
 
 2. In the browser, sign in if prompted, choose the workspace with your pages, and approve access. The script resumes in the terminal.
 
-![Notion OAuth prompt in browser](mcp-oauth/notion-oauth-screen.png)
+![Notion OAuth prompt in browser](assets/notion-oauth-screen.png)
 
 3. Look for `Prompt:`, the tool names and arguments, and the final answer. With the default prompt, look for `notion-search` to find a page and `notion-fetch` to read it. The agent chooses from the available Notion tools and executes only tools marked as read-only. Tool results go to your configured model so it can answer your question.
 
